@@ -222,6 +222,7 @@ class CanonicalCode {
                 return result;
             }
         }
+        return 0;  // for compiler
     }
 
     // string ToString() {  // TODO
@@ -291,7 +292,7 @@ class ByteHistory {
         _index = (_index + 1) % _size;
     }
 
-    void copy(int dist, int count, MemoryBuffer@ out) {
+    void copy(int dist, int count, MemoryBuffer@ outp) {
         /*
         Copies `count` bytes starting at `dist` bytes ago to the
         given output stream and also back into this buffer itself.
@@ -307,9 +308,9 @@ class ByteHistory {
             _data.Seek(readindex);
             uint8 b = _data.ReadUInt8();
             readindex = (readindex + 1) % _size;
-            out.Resize(out.GetSize() + 0x1);
-            out.Seek(out.GetSize() - 0x1);
-            out.Write(b);
+            outp.Resize(outp.GetSize() + 0x1);
+            outp.Seek(outp.GetSize() - 0x1);
+            outp.Write(b);
         }
     }
 }
@@ -327,18 +328,18 @@ class Decompressor {
         /*
         Reads from the given input stream, decompresses the data, and returns a new byte list.
         */
-        MemoryBuffer out;
-        decompress_to_stream(inp, out);
-        return out;
+        MemoryBuffer outp;
+        decompress_to_stream(inp, outp);
+        return outp;
     }
 
     // @staticmethod
-    void decompress_to_stream(BitInputStream@ inp, MemoryBuffer@ out) {
+    void decompress_to_stream(BitInputStream@ inp, MemoryBuffer@ outp) {
         /*
         Reads from the given input stream, decompresses
         the data, and writes to the given output stream.
         */
-        Decompressor(inp, out);
+        Decompressor(inp, outp);
     }
 
 
@@ -353,14 +354,14 @@ class Decompressor {
 
     // -- Constructor --
 
-    Decompressor(BitInputStream@ inp, MemoryBuffer@ out) {
+    Decompressor(BitInputStream@ inp, MemoryBuffer@ outp) {
         /*
         Constructor, which immediately performs decompression
         */
 
         // Initialize fields
         @_input = inp;
-        @_output = out;
+        @_output = outp;
         @_dictionary = ByteHistory(32 * 1024);
 
         // Initialize "constants" (AS array thing)
@@ -394,12 +395,12 @@ class Decompressor {
 
             // Decompress rest of block based on the type
             if (type == 0) {
-                _decompress_uncompressed_block()
+                _decompress_uncompressed_block();
             } else if (type == 1) {
-                _decompress_huffman_block(_FIXED_LITERAL_LENGTH_CODE, _FIXED_DISTANCE_CODE)
+                _decompress_huffman_block(_FIXED_LITERAL_LENGTH_CODE, _FIXED_DISTANCE_CODE);
             } else if (type == 2) {
                 // litlencode, distcode = _decode_huffman_codes();  // TODO
-                _decompress_huffman_block(litlencode, distcode);
+                // _decompress_huffman_block(litlencode, distcode);  // TODO
             } else if (type == 3) {
                 throw("Reserved block type");
             } else {
@@ -444,7 +445,7 @@ class Decompressor {
         }
 
         // Create the code length code
-        CanonicalCode codelencode = CanonicalCode(codelencodelen);
+        auto codelencode = CanonicalCode(codelencodelen);
 
         // Read the main code lengths and handle runs
         int[] codelens;
@@ -480,7 +481,7 @@ class Decompressor {
         if (litlencodelen[256] == 0) {
             throw("End-of-block symbol has zero code length");
         }
-        CanonicalCode litlencode = CanonicalCode(litlencodelen);
+        auto litlencode = CanonicalCode(litlencodelen);
 
         // Create distance code tree with some extra processing
         int[] distcodelen;
@@ -584,6 +585,7 @@ class Decompressor {
         } else {  // sym is 286 or 287
             throw("Reserved length symbol: " + sym);
         }
+        return 0;  // for compiler
     }
 
     // Returns the distance based on the given symbol and possibly reading more bits.
@@ -604,5 +606,6 @@ class Decompressor {
         } else {  // sym is 30 or 31
             throw("Reserved distance symbol: " + sym);
         }
+        return 0;  // for compiler
     }
 }
