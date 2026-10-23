@@ -1,0 +1,8 @@
+[meta]
+name = "Zipper"
+author = "Ezio"
+category = "Developer"
+version = "0.0.0"
+
+[script]
+module = "Zipper"

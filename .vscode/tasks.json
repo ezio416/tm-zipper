@@ -1,0 +1,29 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "type": "Openplanet Remote Build",
+            "pluginId": "Zipper",
+            "openplanetPort": 30000,
+            "problemMatcher": [
+                "$Openplanet Remote Build Problem Matcher: Angelscript Compiler"
+            ],
+            "label": "Openplanet Remote Build: Load/Reload from User Folder",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "echo": true,
+                "reveal": "never",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": true,
+                "clear": false
+            },
+            "runOptions": {
+                "instancePolicy": "terminateNewest"
+            }
+        }
+    ]
+}
