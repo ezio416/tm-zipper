@@ -79,7 +79,7 @@ class BitInputStream {
             throw("Number of bits out of range");
         }
         uint result = 0;
-        for (uint i = 0; i < numbits; i++) {
+        for (int i = 0; i < numbits; i++) {
             int bit = read_bit_maybe();
             if (bit == -1) {
                 throw("Unexpected end of stream");
@@ -146,7 +146,7 @@ class CanonicalCode {
 
     // ---- Constructor ----
 
-    CanonicalCode(const int[]&in codelengths) {
+    CanonicalCode(const uint[]&in codelengths) {
         /*
         Constructs a canonical Huffman code from the given list of symbol code lengths.
         Each code length must be non-negative. Code length 0 means no code for the symbol.
@@ -279,12 +279,12 @@ class ByteHistory {
         Appends the given byte to this history.
         This overwrites the byte value at `size` positions ago.
         */
-        if (_data.GetSize() < _size) {
+        if (_data.GetSize() < uint(_size)) {
             _data.Resize(_data.GetSize() + 0x1);
             _data.Seek(_data.GetSize() - 0x1);
             _data.Write(uint8(0));  // Dummy value
         }
-        if (_index < 0 or _index >= _data.GetSize()) {
+        if (_index < 0 or uint(_index) >= _data.GetSize()) {
             throw("Unreachable state");
         }
         _data.Seek(_index);
@@ -299,12 +299,12 @@ class ByteHistory {
         Note that if the count exceeds the distance, then some of the output
         data will be a copy of data that was copied earlier in the process.
         */
-        if (count < 0 or dist < 1 or dist > _data.GetSize()) {
+        if (count < 0 or dist < 1 or uint(dist) > _data.GetSize()) {
             throw("Invalid count or distance");
         }
 
         int readindex = (_index - dist) % _size;
-        for (uint i = 0; i++ < count;) {
+        for (int i = 0; i++ < count;) {
             _data.Seek(readindex);
             uint8 b = _data.ReadUInt8();
             readindex = (readindex + 1) % _size;
@@ -365,7 +365,7 @@ class Decompressor {
         @_dictionary = ByteHistory(32 * 1024);
 
         // Initialize "constants" (AS array thing)
-        int[] codelengths = array<int>(144+112+24+8);
+        uint[] codelengths = array<uint>(144+112+24+8);
         uint i;
         for (i = 0; i < 144; i++) {
             codelengths[i] = 8;
@@ -382,7 +382,7 @@ class Decompressor {
         @_FIXED_LITERAL_LENGTH_CODE = CanonicalCode(codelengths);
 
         codelengths.Resize(32);
-        for (uint i = 0; i < 32; i++) {
+        for (i = 0; i < 32; i++) {
             codelengths[i] = 5;
         }
         @_FIXED_DISTANCE_CODE = CanonicalCode(codelengths);
@@ -391,7 +391,7 @@ class Decompressor {
         while (true) {
             // Read the block header
             bool isfinal = _input.read_uint(1) != 0;  // bfinal
-            int type = _input.read_uint(2);  // btype
+            uint type = _input.read_uint(2);  // btype
 
             // Decompress rest of block based on the type
             if (type == 0) {
@@ -430,15 +430,15 @@ class Decompressor {
     */
     // def _decode_huffman_codes() -> Tuple[CanonicalCode,Optional[CanonicalCode]]:  // TODO
     void _decode_huffman_codes() {
-        int numlitlencodes = _input.read_uint(5) + 257;  // hlit + 257
-        int numdistcodes = _input.read_uint(5) + 1;      // hdist + 1
+        uint numlitlencodes = _input.read_uint(5) + 257;  // hlit + 257
+        uint numdistcodes = _input.read_uint(5) + 1;      // hdist + 1
 
-        int numcodelencodes = _input.read_uint(4) + 4;   // hclen + 4
-        int[] codelencodelen = array<int>(19);  // This list is filled in a strange order
+        uint numcodelencodes = _input.read_uint(4) + 4;   // hclen + 4
+        uint[] codelencodelen = array<uint>(19);  // This list is filled in a strange order
         codelencodelen[16] = _input.read_uint(3);
         codelencodelen[17] = _input.read_uint(3);
         codelencodelen[18] = _input.read_uint(3);
-        codelencodelen[ 0] = _input.read_uint(3);
+        codelencodelen[0] = _input.read_uint(3);
         for (uint i = 0; i < numcodelencodes - 4; i++) {
             // j = (8 + i // 2) if (i % 2 == 0) else (7 - i // 2);  // TODO
             // codelencodelen[j] = _input.read_uint(3);  // TODO
@@ -474,8 +474,8 @@ class Decompressor {
         }
 
         // Create literal-length code tree
-        int[] litlencodelen;
-        for (int i = 0; i < numlitlencodes; i++) {
+        uint[] litlencodelen;
+        for (uint i = 0; i < numlitlencodes; i++) {
             litlencodelen.InsertLast(codelens[i]);
         }
         if (litlencodelen[256] == 0) {
@@ -484,8 +484,8 @@ class Decompressor {
         auto litlencode = CanonicalCode(litlencodelen);
 
         // Create distance code tree with some extra processing
-        int[] distcodelen;
-        for (int i = numlitlencodes; i < codelens.Length; i++) {
+        uint[] distcodelen;
+        for (uint i = numlitlencodes; i < codelens.Length; i++) {
             distcodelen.InsertLast(codelens[i]);
         }
         CanonicalCode@ distcode;
@@ -493,8 +493,8 @@ class Decompressor {
             // Empty distance code; the block shall be all literal symbols
         } else {
             // Get statistics for upcoming logic
-            int onecount;// = sum(1 for x in distcodelen if x == 1);  // TODO
-            int otherpositivecount;// = sum(1 for x in distcodelen if x > 1);  // TODO
+            int onecount = 0;// = sum(1 for x in distcodelen if x == 1);  // TODO
+            int otherpositivecount = 0;// = sum(1 for x in distcodelen if x > 1);  // TODO
 
             // Handle the case where only one distance code is defined
             if (onecount == 1 and otherpositivecount == 0) {
@@ -519,8 +519,8 @@ class Decompressor {
         }
 
         // Read length
-        int len = _input.read_uint(16);
-        int nlen = _input.read_uint(16);
+        uint len = _input.read_uint(16);
+        uint nlen = _input.read_uint(16);
         if (len ^ 0xFFFF != nlen) {
             throw("Invalid length in uncompressed block");
         }
@@ -578,7 +578,7 @@ class Decompressor {
         if (sym <= 264) {
             return sym - 254;
         } else if (sym <= 284) {
-            int numextrabits;// = (sym - 261) // 4;  // TODO
+            int numextrabits = 0;// = (sym - 261) // 4;  // TODO
             return (((sym - 265) % 4 + 4) << numextrabits) + 3 + _input.read_uint(numextrabits);
         } else if (sym == 285) {
             return 258;
@@ -601,7 +601,7 @@ class Decompressor {
         if (sym <= 3) {
             return sym + 1;
         } else if (sym <= 29) {
-            int numextrabits;// = sym // 2 - 1;  // TODO
+            int numextrabits = 0;// = sym // 2 - 1;  // TODO
             return ((sym % 2 + 2) << numextrabits) + 1 + _input.read_uint(numextrabits);
         } else {  // sym is 30 or 31
             throw("Reserved distance symbol: " + sym);
