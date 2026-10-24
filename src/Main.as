@@ -45,10 +45,20 @@ void Main() {
 
     if (toml !is null) {
         print("toml: " + toml.ToString());
+        MemoryBuffer@ buf = toml.Decompress();
+        print("  buf len: " + buf.GetSize());
+        buf.Seek(0x0);
+        print(buf.ReadString(buf.GetSize()));
+        // string hex = "" + buf.ReadToHex(buf.GetSize());
+        // print(hex);
+        // print(Text::DecodeHex(hex));
     }
 
     for (uint i = 0; i < sourceFiles.Length; i++) {
+        print("--------------------------------------------------------------------------");
         print("source file: " + sourceFiles[i].ToString());
+        MemoryBuffer@ buf = sourceFiles[i].Decompress();
+        print(buf.ReadString(buf.GetSize()));
     }
 }
 
@@ -186,9 +196,10 @@ class PKZipFile {
             return null;
         }
 
-        ;
-
-        return null;
+        MemoryBuffer outp;
+        Decompressor(BitInputStream(data), outp);
+        outp.Seek(0x0);
+        return outp;
     }
 
     string ToString() {
