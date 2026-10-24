@@ -1,4 +1,5 @@
-// ported 1:1 from the python example at https://github.com/nayuki/Simple-DEFLATE-decompressor
+// Ported to Angelscript from https://www.nayuki.io/page/simple-deflate-decompressor
+// Copyright (c) Project Nayuki (MIT License)
 
 class BitInputStream {
     /*
