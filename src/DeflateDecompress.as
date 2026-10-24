@@ -166,7 +166,7 @@ class CanonicalCode {
         */
 
         // Check argument values
-        for (uint i = codelengths.Length; i --> 0;) {
+        for (uint i = 0; i < codelengths.Length; i++) {
             if (codelengths[i] < 0) {
                 throw("Negative code length");
             }
