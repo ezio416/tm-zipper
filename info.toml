@@ -5,9 +5,10 @@ category = "Developer"
 version = "0.0.0"
 
 [script]
+exports = [ "src/Export/Export.as" ]
 module = "Zipper"
 shared_exports = [
-    "src/Export/Archive.as",
-    "src/Export/PKZip.as"
+    "src/Export/Shared/Archive.as",
+    "src/Export/Shared/PKZip.as"
 ]
 timeout = 10000
