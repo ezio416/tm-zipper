@@ -22,6 +22,9 @@ namespace Zipper {
                 }
                 return ret;
             }
+
+            default:
+                return null;  // for AS compiler
         }
     }
 }
