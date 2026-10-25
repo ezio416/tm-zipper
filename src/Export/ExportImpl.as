@@ -7,14 +7,21 @@ namespace Zipper {
             return null;
         }
 
-        MemoryBuffer ret;
-        if (true
-            and file.uncompressedSize > 0x0
-            and file.data.GetSize() > 0x0
-        ) {
-            Decompressor(BitInputStream(file.data), ret);
-            ret.Seek(0x0);
+        switch (file.compressionMethod) {
+            case 0:  // store
+                return file.data;
+
+            case 8: {  // deflate
+                MemoryBuffer ret;
+                if (true
+                    and file.uncompressedSize > 0x0
+                    and file.data.GetSize() > 0x0
+                ) {
+                    Decompressor(BitInputStream(file.data), ret);
+                    ret.Seek(0x0);
+                }
+                return ret;
+            }
         }
-        return ret;
     }
 }
