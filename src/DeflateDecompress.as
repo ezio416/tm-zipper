@@ -283,8 +283,7 @@ class ByteHistory {
         This overwrites the byte value at `size` positions ago.
         */
         if (_data.GetSize() < uint(_size)) {
-            _data.Resize(_data.GetSize() + 0x1);
-            _data.Seek(_data.GetSize() - 0x1);
+            _data.Seek(_data.GetSize());
             _data.Write(uint8(0));  // Dummy value
         }
         if (_index < 0 or uint(_index) >= _data.GetSize()) {
@@ -311,8 +310,7 @@ class ByteHistory {
             _data.Seek(readindex);
             uint8 b = _data.ReadUInt8();
             readindex = (readindex + 1) % _size;
-            outp.Resize(outp.GetSize() + 0x1);
-            outp.Seek(outp.GetSize() - 0x1);
+            outp.Seek(outp.GetSize());
             outp.Write(b);
             append(b);
         }
