@@ -323,28 +323,6 @@ class Decompressor {
     */
 
 
-    // ---- Public functions ----
-
-    // @staticmethod
-    MemoryBuffer@ decompress_to_bytes(BitInputStream@ inp) {
-        /*
-        Reads from the given input stream, decompresses the data, and returns a new byte list.
-        */
-        MemoryBuffer outp;
-        decompress_to_stream(inp, outp);
-        return outp;
-    }
-
-    // @staticmethod
-    void decompress_to_stream(BitInputStream@ inp, MemoryBuffer@ outp) {
-        /*
-        Reads from the given input stream, decompresses
-        the data, and writes to the given output stream.
-        */
-        Decompressor(inp, outp);
-    }
-
-
     // ---- Private implementation ----
 
     // -- Fields --
@@ -367,11 +345,8 @@ class Decompressor {
         @_dictionary = ByteHistory(32 * 1024);
 
         // Initialize "constants" (AS array thing)
-        uint[] codelengths;
+        uint[] codelengths = array<uint>(144, 8);
         uint i;
-        for (i = 0; i < 144; i++) {
-            codelengths.InsertLast(8);
-        }
         for (i = 0; i < 112; i++) {
             codelengths.InsertLast(9);
         }
@@ -383,11 +358,7 @@ class Decompressor {
         }
         @_FIXED_LITERAL_LENGTH_CODE = CanonicalCode(codelengths);
 
-        codelengths.Resize(32);
-        for (i = 0; i < 32; i++) {
-            codelengths[i] = 5;
-        }
-        @_FIXED_DISTANCE_CODE = CanonicalCode(codelengths);
+        @_FIXED_DISTANCE_CODE = CanonicalCode(array<uint>(32, 5));
 
         _input._input.Seek(0x0);
 

@@ -1,5 +1,3 @@
-const uint    PKZIP_CENTRAL_SIGNATURE = 0x02014b50;
-const uint    PKZIP_FILE_SIGNATURE    = 0x04034b50;
 const string  PLUGIN_COLOR            = "\\$f0a";
 const string  PLUGIN_ICON             = Icons::Code;
 Meta::Plugin@ PLUGIN_META             = Meta::ExecutingPlugin();
