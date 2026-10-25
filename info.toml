@@ -6,4 +6,8 @@ version = "0.0.0"
 
 [script]
 module = "Zipper"
+shared_exports = [
+    "src/Export/Archive.as",
+    "src/Export/PKZip.as"
+]
 timeout = 10000

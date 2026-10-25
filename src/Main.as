@@ -3,32 +3,23 @@ const string  PLUGIN_ICON             = Icons::Code;
 Meta::Plugin@ PLUGIN_META             = Meta::ExecutingPlugin();
 const string  PLUGIN_TITLE            = PLUGIN_COLOR + PLUGIN_ICON + "\\$g " + PLUGIN_META.Name;
 const string  TEST_FILE               = "test.op";
+// const string  TEST_FILE               = "hi.zip";
 
-Archive@ g_archive;
+Zipper::Archive@ g_archive;
 
 void Main() {
     IO::FileSource testFile(TEST_FILE);
     auto buf = testFile.Read(testFile.Size());
-    if (buf.GetSize() < 0x20) {
-        return;
-    }
 
-    buf.Seek(0x0);
-
-    const uint sig = buf.ReadUInt32();
-    buf.Seek(buf.GetPosition() - 0x4);
-    if (sig != PKZIP_FILE_SIGNATURE) {
-        return;
-    }
-
-    auto zip = PKZip(TEST_FILE, buf);
+    auto zip = Zipper::PKZip::Archive(buf);
+    // print(zip.ToString());
     @g_archive = zip;
 
-    PKZipFile@[] sourceFiles;
-    PKZipFile@   toml;
+    Zipper::PKZip::File@[] sourceFiles;
+    Zipper::PKZip::File@   toml;
 
     for (uint i = zip.files.Length; i --> 0;) {
-        PKZipFile@ file = zip.files[i];
+        Zipper::PKZip::File@ file = zip.files[i];
 
         if (true
             and toml is null
@@ -41,23 +32,33 @@ void Main() {
         }
     }
 
-    if (toml !is null) {
-        print("toml: " + toml.ToString());
-        MemoryBuffer@ buf = toml.Decompress();
-        print("  buf len: " + buf.GetSize());
-        buf.Seek(0x0);
-        print(buf.ReadString(buf.GetSize()));
-        // string hex = "" + buf.ReadToHex(buf.GetSize());
-        // print(hex);
-        // print(Text::DecodeHex(hex));
-    }
+    // if (toml !is null) {
+    //     print("toml: " + toml.ToString());
+    //     MemoryBuffer uncompressed;
+    //     if (true
+    //         and toml.uncompressedSize > 0x0
+    //         and toml.data !is null
+    //         and toml.data.GetSize() > 0x0
+    //     ) {
+    //         Decompressor(BitInputStream(toml.data), uncompressed);
+    //     }
+    //     uncompressed.Seek(0x0);
+    //     print(uncompressed.ReadString(uncompressed.GetSize()));
+    // }
 
-    for (uint i = 0; i < sourceFiles.Length; i++) {
-        print("--------------------------------------------------------------------------");
-        print("source file: " + sourceFiles[i].ToString());
-        MemoryBuffer@ buf = sourceFiles[i].Decompress();
-        print(buf.ReadString(buf.GetSize()));
-    }
+    // for (uint i = 0; i < sourceFiles.Length; i++) {
+    //     print("source file: " + sourceFiles[i].ToString());
+    //     MemoryBuffer uncompressed;
+    //     if (true
+    //         and sourceFiles[i].uncompressedSize > 0x0
+    //         and sourceFiles[i].data !is null
+    //         and sourceFiles[i].data.GetSize() > 0x0
+    //     ) {
+    //         Decompressor(BitInputStream(sourceFiles[i].data), uncompressed);
+    //     }
+    //     uncompressed.Seek(0x0);
+    //     print(uncompressed.ReadString(uncompressed.GetSize()));
+    // }
 }
 
 void Render() {
@@ -89,6 +90,6 @@ void RenderMenu() {
 
 void RenderWindow() {
     if (g_archive !is null) {
-        UI::Text(cast<PKZip>(g_archive).ToString());
+        UI::Text(cast<Zipper::PKZip::Archive>(g_archive).ToString());
     }
 }
