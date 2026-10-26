@@ -127,7 +127,7 @@ namespace Zipper::PKZip {
             flags              = buf.ReadUInt16();
             compressionMethod  = buf.ReadUInt16();
             if (compressionMethod != 0 and compressionMethod != 8) {
-                throw("only files zipped with store and deflate are supported")
+                throw("only files zipped with store and deflate are supported");
             }
             modifyTime         = buf.ReadUInt16();
             modifyDate         = buf.ReadUInt16();
