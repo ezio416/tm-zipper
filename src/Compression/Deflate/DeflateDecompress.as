@@ -78,7 +78,7 @@ class BitInputStream {
         Reads the given number of bits from this stream,
         packing them in little endian as an unsigned integer.
         */
-        if (numbits < 0 or numbits > 15) {
+        if (numbits < 0) {
             throw("Number of bits out of range");
         }
         uint result = 0;
