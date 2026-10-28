@@ -148,7 +148,7 @@ namespace Zipper::PKZip {
                 fileName = buf.ReadString(fileNameLen);
             }
             if (extraFieldLen > 0) {
-                extraField = buf.ReadBuffer(extraFieldLen);
+                @extraField = buf.ReadBuffer(extraFieldLen);
             }
             if (fileCommentLen > 0) {
                 fileComment = buf.ReadString(fileCommentLen);
