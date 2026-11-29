@@ -39,6 +39,8 @@ shared class Archive {}
 namespace PKZip {
     // an archive file, usually with the extension .zip
     shared class Archive : Zipper::Archive {
+        ZippedFile@[] files;
+
         Archive(MemoryBuffer@ buf);
     }
 
