@@ -1,6 +1,8 @@
-// Ported to Angelscript from https://www.nayuki.io/page/simple-deflate-decompressor
-// Slow but functional
-// Copyright (c) Project Nayuki (MIT License)
+/*
+Ported to Angelscript from https://www.nayuki.io/page/simple-deflate-decompressor
+Slow but functional
+Copyright (c) Project Nayuki (MIT License)
+*/
 
 class BitInputStream {
     /*

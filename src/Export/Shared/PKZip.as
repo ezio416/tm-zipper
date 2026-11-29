@@ -1,5 +1,5 @@
 /*
-The PKZip format is the most commonly used archive file format.
+PKZip is the most commonly used archive file format.
 */
 
 namespace Zipper::PKZip {
@@ -16,7 +16,7 @@ namespace Zipper::PKZip {
     shared class Archive : Zipper::Archive {
         CentralDirectoryFileHeader@[] directoryEntries;
         EndOfCentralDirectoryRecord@  endRecord;
-        File@[]                       files;
+        ZippedFile@[]                 files;
 
         Archive(MemoryBuffer@ buf) {
             @this.buf = buf;
@@ -65,7 +65,7 @@ namespace Zipper::PKZip {
 
             for (uint i = 0; i < directoryEntries.Length; i++) {
                 buf.Seek(directoryEntries[i].localHeaderOffset);
-                files.InsertLast(File(buf));
+                files.InsertLast(ZippedFile(buf));
             }
         }
 
@@ -257,7 +257,7 @@ namespace Zipper::PKZip {
     }
 
     // a potentially compressed file inside an archive
-    shared class File {
+    shared class ZippedFile {
         uint                compressedSize;
         uint16              compressionMethod;
         uint                crc32;
@@ -274,7 +274,7 @@ namespace Zipper::PKZip {
         uint                uncompressedSize;
         uint16              version;
 
-        File(MemoryBuffer@ buf) {
+        ZippedFile(MemoryBuffer@ buf) {
             if (buf.GetSize() - buf.GetPosition() < 0x1e) {
                 throw("buffer too small");
             }
@@ -323,10 +323,10 @@ namespace Zipper::PKZip {
             if (extraField !is null) {
                 const uint64 pos = extraField.GetPosition();
                 extraField.Seek(0x0);
-                json["extraField"] = "0x" + extraField.ReadToHex(extraField.GetSize());
+                json["extraField"]    = "0x" + extraField.ReadToHex(extraField.GetSize());
                 extraField.Seek(pos);
             } else {
-                json["extraField"] = Json::Value();
+                json["extraField"]    = Json::Value();
             }
             json["extraFieldLen"]     = extraFieldLen;
             json["fileName"]          = fileName;
@@ -342,7 +342,7 @@ namespace Zipper::PKZip {
         }
 
         string ToString() {
-            return "Zipper::PKZip::File: " + Json::Write(ToJson(), true);
+            return "Zipper::PKZip::ZippedFile: " + Json::Write(ToJson(), true);
         }
     }
 

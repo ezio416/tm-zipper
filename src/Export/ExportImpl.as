@@ -1,5 +1,5 @@
 namespace Zipper {
-    MemoryBuffer@ ExtractInMemory(PKZip::File@ file) {
+    MemoryBuffer@ ExtractInMemory(PKZip::ZippedFile@ file) {
         if (false
             or file is null
             or file.data is null

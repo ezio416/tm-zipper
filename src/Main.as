@@ -3,7 +3,6 @@ const string  PLUGIN_ICON             = Icons::Code;
 Meta::Plugin@ PLUGIN_META             = Meta::ExecutingPlugin();
 const string  PLUGIN_TITLE            = PLUGIN_COLOR + PLUGIN_ICON + "\\$g " + PLUGIN_META.Name;
 const string  TEST_FILE               = "test.op";
-// const string  TEST_FILE               = "hi.zip";
 
 Zipper::Archive@ g_archive;
 
@@ -15,11 +14,11 @@ void Main() {
     // print(zip.ToString());
     @g_archive = zip;
 
-    Zipper::PKZip::File@[] sourceFiles;
-    Zipper::PKZip::File@   toml;
+    Zipper::PKZip::ZippedFile@[] sourceFiles;
+    Zipper::PKZip::ZippedFile@   toml;
 
-    for (uint i = zip.files.Length; i --> 0;) {
-        Zipper::PKZip::File@ file = zip.files[i];
+    for (uint i = 0; i < zip.files.Length; i++) {
+        Zipper::PKZip::ZippedFile@ file = zip.files[i];
 
         if (true
             and toml is null
