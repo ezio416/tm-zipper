@@ -24,8 +24,8 @@ Access everything below through the `Zipper::` namespace
 
 ### Functions
 ```asc
-// extract an archive file to a folder
-Extract(const string&in pathInFile, const string&in pathOutFolder, const bool force = false);
+// extract an archive file to a folder, returns number of files extracted
+uint Extract(const string&in pathInFile, const string&in pathOutFolder, const bool force = false);
 
 // extract a single zipped file in an archive
 MemoryBuffer@ ExtractInMemory(PKZip::ZippedFile@ file);
