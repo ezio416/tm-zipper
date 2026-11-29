@@ -65,3 +65,41 @@ namespace PKZip {
     }
 }
 ```
+
+### Example Usage
+`info.toml`:
+```toml
+[script]
+dependencies = [ "Zipper" ]
+```
+
+source:
+```asc
+// extracts all zipped files in an archive to a folder
+void ExtractAll() {
+    uint count = Zipper::Extract(
+        "/home/me/Downloads/file.zip",
+        "/home/me/Downloads/output/"
+    );
+    print("extracted " + count + " files");
+}
+
+// finds a zipped file with a given name and returns its raw extracted contents
+MemoryBuffer@ ExtractOne() {
+    string fileName = "test.txt";
+
+    IO::File input("/home/me/Downloads/file.zip", IO::FileMode::Read);
+    MemoryBuffer@ buf = input.Read(input.Size());
+    input.Close();
+
+    auto archive = Zipper::PKZip::Archive(buf);
+
+    for (uint i = 0; i < archive.files.Length; i++) {
+        if (Path::GetFileName(archive.files[i].fileName) == fileName) {
+            return Zipper::ExtractInMemory(archive.files[i]);
+        }
+    }
+
+    return null;
+}
+```
