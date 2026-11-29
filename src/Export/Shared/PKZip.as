@@ -12,7 +12,7 @@ namespace Zipper::PKZip {
     // local file header signature
     const uint PKZIP_LFH_SIG = 0x04034b50;
 
-    // an archive, usually with the extension .zip
+    // an archive file, usually with the extension .zip
     shared class Archive : Zipper::Archive {
         CentralDirectoryFileHeader@[] directoryEntries;
         EndOfCentralDirectoryRecord@  endRecord;

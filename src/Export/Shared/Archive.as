@@ -1,4 +1,5 @@
 namespace Zipper {
+    // an archive file
     shared class Archive {
         MemoryBuffer@ buf;
 
