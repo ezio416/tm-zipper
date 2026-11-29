@@ -38,18 +38,28 @@ shared class Archive {}
 
 namespace PKZip {
     // an archive file, usually with the extension .zip
-    shared class Archive : Zipper::Archive {}
+    shared class Archive : Zipper::Archive {
+        Archive(MemoryBuffer@ buf);
+    }
 
     // keeps record of files in the archive
-    shared class CentralDirectoryFileHeader {}
+    shared class CentralDirectoryFileHeader {
+        CentralDirectoryFileHeader(MemoryBuffer@ buf);
+    }
 
     // root structure placed at end of file, describes central directory
-    shared class EndOfCentralDirectoryRecord {}
+    shared class EndOfCentralDirectoryRecord {
+        EndOfCentralDirectoryRecord(MemoryBuffer@ buf);
+    }
 
     // a potentially compressed file inside an archive
-    shared class ZippedFile {}
+    shared class ZippedFile {
+        ZippedFile(MemoryBuffer@ buf);
+    }
 
     // only present when bit 3 (0x8) of the file's flags is set (crc32 and file sizes unknown at time of writing header)
-    shared class FileDataDescriptor {}
+    shared class FileDataDescriptor {
+        FileDataDescriptor(MemoryBuffer@ buf);
+    }
 }
 ```
